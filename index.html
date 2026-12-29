@@ -668,6 +668,211 @@
     .toast.show {
       opacity: 1;
     }
+
+    /* Auto-size / Mode Jendela Mengambang (Pop-up / Split-screen kecil) */
+    @media (max-width: 360px), (max-height: 620px) {
+      .container {
+        padding: 8px 8px 12px;
+      }
+
+      .header {
+        margin-bottom: 6px;
+        gap: 6px;
+      }
+
+      .title {
+        font-size: clamp(13px, 5vw, 17px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .subtitle {
+        display: none;
+      }
+
+      .seg-group {
+        padding: 2px;
+        border-radius: 9px;
+      }
+
+      .seg-btn {
+        font-size: 10px;
+        padding: 4px 6px;
+        border-radius: 6px;
+      }
+
+      .install-banner {
+        padding: 6px 8px;
+        margin-bottom: 6px;
+        font-size: 11px;
+        border-radius: 10px;
+      }
+
+      .install-btn {
+        font-size: 10px;
+        padding: 4px 8px;
+      }
+
+      .card {
+        border-radius: 16px;
+      }
+
+      .result-panel {
+        padding: 10px 12px;
+      }
+
+      .result-top {
+        margin-bottom: 2px;
+      }
+
+      .result-label {
+        font-size: 10px;
+      }
+
+      .result-badge {
+        font-size: 9px;
+        padding: 1px 6px;
+      }
+
+      .result-amount {
+        font-size: clamp(22px, 8.5vw, 30px);
+        line-height: 1.1;
+      }
+
+      .result-formula {
+        margin-top: 2px;
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .breakdown {
+        margin-top: 6px;
+        padding-top: 6px;
+      }
+
+      .breakdown-title {
+        display: none;
+      }
+
+      .breakdown-pills {
+        gap: 4px;
+      }
+
+      .pill {
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 6px;
+      }
+
+      .form-section {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .field-header {
+        margin-bottom: 3px;
+      }
+
+      .field-label {
+        font-size: 11px;
+      }
+
+      .field-actions {
+        gap: 8px;
+      }
+
+      .link-btn {
+        font-size: 10px;
+      }
+
+      .prefix {
+        left: 10px;
+        font-size: 12px;
+      }
+
+      .num-input {
+        padding: 7px 10px 7px 32px;
+        font-size: clamp(15px, 5.5vw, 18px);
+        border-radius: 10px;
+        border-width: 1.5px;
+      }
+
+      .num-input:focus {
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+      }
+
+      .quick-header {
+        margin-bottom: 5px;
+        gap: 4px;
+      }
+
+      .quick-hint {
+        display: none;
+      }
+
+      .mode-btn {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+
+      .quick-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+      }
+
+      .quick-btn {
+        height: clamp(28px, 6.2vh, 36px);
+        border-radius: 8px;
+        font-size: clamp(11px, 3.6vw, 13px);
+        gap: 0;
+        flex-direction: column;
+        line-height: 1;
+      }
+
+      .quick-suffix {
+        font-size: 8px;
+      }
+
+      .actions {
+        gap: 6px;
+        padding-top: 2px;
+      }
+
+      .btn-reset, .btn-save {
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 11px;
+      }
+
+      .history-card {
+        margin-top: 10px;
+        border-radius: 12px;
+      }
+
+      .history-header {
+        padding: 8px 12px;
+      }
+
+      .history-item {
+        padding: 6px 12px;
+      }
+    }
+
+    /* Super sempit (lebar <= 240px) */
+    @media (max-width: 240px) {
+      .quick-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .quick-btn {
+        height: 30px;
+        flex-direction: row;
+        gap: 1px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -932,7 +1137,7 @@
         if (state.total === 0 && state.paid === 0) {
           resultLabel.textContent = 'Kembalian';
           resultAmount.textContent = 'Rp 0';
-          resultFormula.textContent = 'Ketik total belanja atau tekan tombol nominal cepat';
+          resultFormula.textContent = (window.innerWidth <= 360 || window.innerHeight <= 620) ? 'Ketik angka atau pilih nominal' : 'Ketik total belanja atau tekan tombol nominal cepat';
           return;
         }
 

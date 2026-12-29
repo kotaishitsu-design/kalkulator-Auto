@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kalkulator-kembalian-v1';
+const CACHE_NAME = 'kalkulator-kembalian-v2';
 const ASSETS = [
   './',
   './index.html',
