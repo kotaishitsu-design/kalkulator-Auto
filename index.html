@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Kalkulator Kembalian</title>
+  <meta name="description" content="Kalkulator kembalian cepat dengan tombol nominal 100rb sampai 10rb dan hitung otomatis.">
+  <meta name="theme-color" content="#059669">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kembalian">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 512px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 32px 16px 40px;
+      }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    @media (min-width: 640px) {
+      .title {
+        font-size: 24px;
+      }
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    @media (min-width: 640px) {
+      .subtitle {
+        font-size: 14px;
+      }
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: #0f172a;
+    }
+
+    .seg-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Install Banner */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .install-banner.show {
+      display: flex;
+    }
+
+    .install-btn {
+      border: none;
+      background: #059669;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .install-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Main Card */
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+
+    /* Result Panel */
+    .result-panel {
+      padding: 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    @media (min-width: 640px) {
+      .result-panel {
+        padding: 24px;
+      }
+    }
+
+    .result-panel.positive {
+      background: #ecfdf5;
+      border-bottom-color: rgba(167, 243, 208, 0.9);
+    }
+
+    .result-panel.exact {
+      background: #f0f9ff;
+      border-bottom-color: rgba(186, 230, 253, 0.9);
+    }
+
+    .result-panel.negative {
+      background: #fff1f2;
+      border-bottom-color: rgba(254, 205, 211, 0.9);
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+
+    .result-panel.positive .result-label { color: #047857; }
+    .result-panel.exact .result-label { color: #0369a1; }
+    .result-panel.negative .result-label { color: #be123c; }
+
+    .result-badge {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+
+    .result-panel.positive .result-badge {
+      display: inline-block;
+      background: rgba(167, 243, 208, 0.75);
+      color: #065f46;
+    }
+
+    .result-panel.exact .result-badge {
+      display: inline-block;
+      background: rgba(186, 230, 253, 0.75);
+      color: #075985;
+    }
+
+    .result-panel.negative .result-badge {
+      display: inline-block;
+      background: rgba(254, 205, 211, 0.75);
+      color: #9f1239;
+    }
+
+    .result-amount {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    @media (min-width: 640px) {
+      .result-amount {
+        font-size: 48px;
+      }
+    }
+
+    .result-panel.positive .result-amount { color: #047857; }
+    .result-panel.exact .result-amount { color: #0369a1; }
+    .result-panel.negative .result-amount { color: #e11d48; }
+
+    .result-formula {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .result-panel.positive .result-formula { color: rgba(6, 95, 70, 0.85); }
+    .result-panel.exact .result-formula { color: rgba(7, 89, 133, 0.85); }
+    .result-panel.negative .result-formula { color: rgba(159, 18, 57, 0.85); }
+
+    .breakdown {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .breakdown.show {
+      display: block;
+    }
+
+    .breakdown-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(6, 95, 70, 0.8);
+      margin-bottom: 6px;
+    }
+
+    .breakdown-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Form Section */
+    .form-section {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .form-section {
+        padding: 24px;
+      }
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .field-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .link-btn.exact {
+      color: #0284c7;
+    }
+
+    .link-btn.exact:hover:not(:disabled) {
+      color: #0369a1;
+    }
+
+    .link-btn.exact:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .link-btn.clear {
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .link-btn.clear:hover {
+      color: #e11d48;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .prefix {
+      position: absolute;
+      left: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #94a3b8;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .num-input {
+      width: 100%;
+      padding: 14px 16px 14px 48px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      background: rgba(248, 250, 252, 0.8);
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    @media (min-width: 640px) {
+      .num-input {
+        font-size: 24px;
+      }
+    }
+
+    .num-input::placeholder {
+      color: #cbd5e1;
+    }
+
+    .num-input:focus {
+      background: #ffffff;
+      border-color: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+    }
+
+    /* Quick Nominal Section */
+    .quick-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quick-hint {
+      font-size: 12px;
+      font-weight: 400;
+      color: #94a3b8;
+      margin-left: 4px;
+    }
+
+    .mode-group {
+      display: inline-flex;
+      align-items: center;
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .quick-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .quick-btn {
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    @media (min-width: 480px) {
+      .quick-btn {
+        height: 44px;
+        font-size: 14px;
+      }
+    }
+
+    .quick-btn:hover {
+      border-color: #34d399;
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .quick-btn:active {
+      transform: scale(0.95);
+    }
+
+    .quick-btn.selected {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(5, 150, 105, 0.25);
+    }
+
+    .quick-suffix {
+      font-size: 10px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
+    .quick-btn.selected .quick-suffix {
+      color: #d1fae5;
+      font-weight: 600;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .btn-reset, .btn-save {
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-reset {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+    }
+
+    .btn-reset:hover {
+      background: #f8fafc;
+    }
+
+    .btn-save {
+      flex: 1.5;
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn-save:hover:not(:disabled) {
+      background: #1e293b;
+    }
+
+    .btn-save:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-reset:active, .btn-save:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* History Card */
+    .history-card {
+      margin-top: 20px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .history-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+
+    .history-list {
+      list-style: none;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .history-item:first-child {
+      border-top: none;
+    }
+
+    .history-item:hover {
+      background: #f8fafc;
+    }
+
+    .history-left {
+      min-width: 0;
+    }
+
+    .history-main {
+      font-size: 13px;
+      font-weight: 500;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .history-diff {
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .history-diff.pos { color: #059669; }
+    .history-diff.exact { color: #0284c7; }
+    .history-diff.neg { color: #e11d48; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1 class="title">Kalkulator Kembalian</h1>
+        <p class="subtitle">Otomatis hitung saat Anda mengetik</p>
+      </div>
+      <div class="seg-group" role="group" aria-label="Satuan nominal">
+        <button type="button" id="unit-ribu-btn" class="seg-btn active">Ribu (rb)</button>
+        <button type="button" id="unit-satuan-btn" class="seg-btn">Biasa</button>
+      </div>
+    </header>
+
+    <div id="install-banner" class="install-banner">
+      <span>Pasang aplikasi ini di layar utama HP agar bisa dibuka offline.</span>
+      <button type="button" id="install-btn" class="install-btn">Instal</button>
+    </div>
+
+    <main class="card">
+      <section id="result-panel" class="result-panel">
+        <div class="result-top">
+          <span id="result-label" class="result-label">Kembalian</span>
+          <span id="result-badge" class="result-badge"></span>
+        </div>
+        <div id="result-amount" class="result-amount tabular-nums">Rp 0</div>
+        <div id="result-formula" class="result-formula tabular-nums">
+          Ketik total belanja atau tekan tombol nominal cepat
+        </div>
+        <div id="change-breakdown" class="breakdown">
+          <div class="breakdown-title">Saran pecahan:</div>
+          <div id="breakdown-pills" class="breakdown-pills"></div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <!-- Uang Diterima -->
+        <div>
+          <div class="field-header">
+            <label for="paid-input" class="field-label">Uang Diterima</label>
+            <div class="field-actions">
+              <button type="button" id="exact-btn" class="link-btn exact" disabled>Uang Pas</button>
+              <button type="button" id="clear-paid-btn" class="link-btn clear hidden">Hapus</button>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <span class="prefix">Rp</span>
+            <input id="paid-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="num-input tabular-nums">
+          </div>
+        </div>
+
+        <!-- Total Belanja -->
+        <div>
+          <div class="field-header">
+            <label for="total-input" class="field-label">Total Belanja</label>
+            <button type="button" id="clear-total-btn" class="link-btn clear hidden">Hapus</button>
+          </div>
+          <div class="input-wrap">
+            <span class="prefix">Rp</span>
+            <input id="total-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" class="num-input tabular-nums">
+          </div>
+        </div>
+
+        <!-- Nominal Khusus Langsung (Terbesar ke Terkecil) -->
+        <div>
+          <div class="quick-header">
+            <span class="field-label">
+              Nominal Cepat
+              <span id="quick-unit-hint" class="quick-hint">(× 1.000)</span>
+            </span>
+            <div class="mode-group" role="group" aria-label="Mode tombol cepat">
+              <button type="button" id="mode-set-btn" class="mode-btn active">Langsung</button>
+              <button type="button" id="mode-add-btn" class="mode-btn">+ Tambah</button>
+            </div>
+          </div>
+          <div id="quick-grid" class="quick-grid"></div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button type="button" id="reset-btn" class="btn-reset">Reset (Esc)</button>
+          <button type="button" id="save-btn" class="btn-save" disabled>Simpan Transaksi</button>
+        </div>
+      </section>
+    </main>
+
+    <section id="history-section" class="history-card hidden">
+      <div class="history-header">
+        <h2 class="history-title">Riwayat Terakhir (<span id="history-count">0</span>)</h2>
+        <button type="button" id="clear-history-btn" class="link-btn clear">Hapus Semua</button>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">Tersimpan</div>
+
+  <script>
+    (function () {
+      const NOMINALS = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 10];
+      const DENOMINATIONS = [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100];
+      const STORAGE_KEY = 'kalkulator_kembalian_history_v1';
+
+      const state = {
+        total: 0,
+        paid: 0,
+        unitMultiplier: 1000,
+        quickMode: 'set',
+        activeNominal: null,
+        history: []
+      };
+
+      const totalInput = document.getElementById('total-input');
+      const paidInput = document.getElementById('paid-input');
+      const clearTotalBtn = document.getElementById('clear-total-btn');
+      const clearPaidBtn = document.getElementById('clear-paid-btn');
+      const exactBtn = document.getElementById('exact-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      const saveBtn = document.getElementById('save-btn');
+
+      const unitRibuBtn = document.getElementById('unit-ribu-btn');
+      const unitSatuanBtn = document.getElementById('unit-satuan-btn');
+      const quickUnitHint = document.getElementById('quick-unit-hint');
+
+      const modeSetBtn = document.getElementById('mode-set-btn');
+      const modeAddBtn = document.getElementById('mode-add-btn');
+      const quickGrid = document.getElementById('quick-grid');
+
+      const resultPanel = document.getElementById('result-panel');
+      const resultLabel = document.getElementById('result-label');
+      const resultBadge = document.getElementById('result-badge');
+      const resultAmount = document.getElementById('result-amount');
+      const resultFormula = document.getElementById('result-formula');
+      const changeBreakdown = document.getElementById('change-breakdown');
+      const breakdownPills = document.getElementById('breakdown-pills');
+
+      const historySection = document.getElementById('history-section');
+      const historyList = document.getElementById('history-list');
+      const historyCount = document.getElementById('history-count');
+      const clearHistoryBtn = document.getElementById('clear-history-btn');
+      const toast = document.getElementById('toast');
+
+      const installBanner = document.getElementById('install-banner');
+      const installBtn = document.getElementById('install-btn');
+      let deferredPrompt = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+
+      function formatNumber(num) {
+        return Math.abs(Math.round(num)).toLocaleString('id-ID');
+      }
+
+      function formatRupiah(num) {
+        return 'Rp ' + formatNumber(num);
+      }
+
+      function parseDigits(value) {
+        const digits = String(value || '').replace(/[^\d]/g, '');
+        if (!digits) return 0;
+        const parsed = parseInt(digits, 10);
+        return Number.isFinite(parsed) ? parsed : 0;
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.history = parsed.slice(0, 15);
+          }
+        } catch (e) {
+          state.history = [];
+        }
+      }
+
+      function persistHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history.slice(0, 15)));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function getBreakdown(amount) {
+        const items = [];
+        let rem = Math.round(amount);
+        for (const denom of DENOMINATIONS) {
+          if (rem >= denom) {
+            const count = Math.floor(rem / denom);
+            items.push({ denom, count });
+            rem = rem % denom;
+          }
+        }
+        return { items, remainder: rem };
+      }
+
+      function renderQuickButtons() {
+        quickGrid.innerHTML = '';
+        NOMINALS.forEach((n) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.nominal = String(n);
+          const isSelected = state.quickMode === 'set' && state.activeNominal === n && state.paid === n * state.unitMultiplier;
+          const suffix = state.unitMultiplier === 1000 ? 'rb' : '';
+
+          btn.className = 'quick-btn tabular-nums' + (isSelected ? ' selected' : '');
+
+          const numSpan = document.createElement('span');
+          numSpan.textContent = String(n);
+          btn.appendChild(numSpan);
+
+          if (suffix) {
+            const sufSpan = document.createElement('span');
+            sufSpan.className = 'quick-suffix';
+            sufSpan.textContent = suffix;
+            btn.appendChild(sufSpan);
+          }
+
+          btn.setAttribute('aria-label', 'Nominal ' + formatRupiah(n * state.unitMultiplier));
+          btn.addEventListener('click', () => handleQuickNominalClick(n));
+          quickGrid.appendChild(btn);
+        });
+      }
+
+      function handleQuickNominalClick(n) {
+        const value = n * state.unitMultiplier;
+        if (state.quickMode === 'add') {
+          state.paid = state.paid + value;
+          state.activeNominal = null;
+        } else {
+          state.paid = value;
+          state.activeNominal = n;
+        }
+        syncInputs();
+        updateResult();
+        renderQuickButtons();
+      }
+
+      function syncInputs() {
+        totalInput.value = state.total > 0 ? formatNumber(state.total) : '';
+        paidInput.value = state.paid > 0 ? formatNumber(state.paid) : '';
+        clearTotalBtn.classList.toggle('hidden', state.total === 0);
+        clearPaidBtn.classList.toggle('hidden', state.paid === 0);
+        exactBtn.disabled = state.total === 0;
+        saveBtn.disabled = state.total === 0 && state.paid === 0;
+      }
+
+      function updateResult() {
+        const diff = state.paid - state.total;
+        resultPanel.className = 'result-panel';
+        resultBadge.textContent = '';
+        changeBreakdown.classList.remove('show');
+        breakdownPills.innerHTML = '';
+
+        if (state.total === 0 && state.paid === 0) {
+          resultLabel.textContent = 'Kembalian';
+          resultAmount.textContent = 'Rp 0';
+          resultFormula.textContent = 'Ketik total belanja atau tekan tombol nominal cepat';
+          return;
+        }
+
+        if (diff > 0) {
+          resultPanel.classList.add('positive');
+          resultLabel.textContent = 'Kembalian';
+          resultBadge.textContent = 'Cukup';
+          resultAmount.textContent = formatRupiah(diff);
+          resultFormula.textContent = formatRupiah(state.paid) + ' − ' + formatRupiah(state.total);
+
+          if (state.total > 0 && diff >= 100 && diff <= 5000000) {
+            const { items, remainder } = getBreakdown(diff);
+            if (items.length > 0) {
+              changeBreakdown.classList.add('show');
+              items.forEach(({ denom, count }) => {
+                const pill = document.createElement('span');
+                pill.className = 'pill tabular-nums';
+                pill.textContent = count + '× ' + (denom >= 1000 ? (denom / 1000) + 'rb' : denom);
+                breakdownPills.appendChild(pill);
+              });
+              if (remainder > 0) {
+                const remPill = document.createElement('span');
+                remPill.className = 'pill tabular-nums';
+                remPill.textContent = '+Rp ' + formatNumber(remainder);
+                breakdownPills.appendChild(remPill);
+              }
+            }
+          }
+        } else if (diff === 0) {
+          resultPanel.classList.add('exact');
+          resultLabel.textContent = 'Uang Pas';
+          resultBadge.textContent = 'Pas';
+          resultAmount.textContent = 'Rp 0';
+          resultFormula.textContent = formatRupiah(state.paid) + ' − ' + formatRupiah(state.total);
+        } else {
+          resultPanel.classList.add('negative');
+          resultLabel.textContent = 'Uang Kurang';
+          resultBadge.textContent = 'Kurang';
+          resultAmount.textContent = formatRupiah(Math.abs(diff));
+          resultFormula.textContent = formatRupiah(state.paid) + ' − ' + formatRupiah(state.total);
+        }
+      }
+
+      function renderHistory() {
+        historyCount.textContent = String(state.history.length);
+        if (state.history.length === 0) {
+          historySection.classList.add('hidden');
+          return;
+        }
+        historySection.classList.remove('hidden');
+        historyList.innerHTML = '';
+
+        state.history.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+          li.title = 'Klik untuk muat ulang angka ini';
+
+          const left = document.createElement('div');
+          left.className = 'history-left';
+          const mainText = document.createElement('div');
+          mainText.className = 'history-main tabular-nums';
+          mainText.textContent = 'Bayar ' + formatRupiah(item.paid) + ' − Total ' + formatRupiah(item.total);
+          const timeText = document.createElement('div');
+          timeText.className = 'history-time';
+          timeText.textContent = item.time;
+          left.appendChild(mainText);
+          left.appendChild(timeText);
+
+          const right = document.createElement('div');
+          const diff = item.paid - item.total;
+          right.className = 'history-diff tabular-nums ' + (diff > 0 ? 'pos' : diff === 0 ? 'exact' : 'neg');
+          right.textContent = diff > 0 ? formatRupiah(diff) : diff === 0 ? 'Pas' : '-' + formatRupiah(Math.abs(diff));
+
+          li.appendChild(left);
+          li.appendChild(right);
+          li.addEventListener('click', () => {
+            state.total = item.total;
+            state.paid = item.paid;
+            state.activeNominal = null;
+            syncInputs();
+            updateResult();
+            renderQuickButtons();
+          });
+          historyList.appendChild(li);
+        });
+      }
+
+      function setUnitMultiplier(mult) {
+        state.unitMultiplier = mult;
+        state.activeNominal = null;
+        const isRibu = mult === 1000;
+        unitRibuBtn.classList.toggle('active', isRibu);
+        unitSatuanBtn.classList.toggle('active', !isRibu);
+        quickUnitHint.textContent = isRibu ? '(× 1.000)' : '(nominal asli)';
+        renderQuickButtons();
+      }
+
+      function setQuickMode(mode) {
+        state.quickMode = mode;
+        const isSet = mode === 'set';
+        modeSetBtn.classList.toggle('active', isSet);
+        modeAddBtn.classList.toggle('active', !isSet);
+        renderQuickButtons();
+      }
+
+      function resetAll() {
+        state.total = 0;
+        state.paid = 0;
+        state.activeNominal = null;
+        syncInputs();
+        updateResult();
+        renderQuickButtons();
+        paidInput.focus();
+      }
+
+      function saveTransaction() {
+        if (state.total === 0 && state.paid === 0) return;
+        const now = new Date();
+        const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        state.history.unshift({ total: state.total, paid: state.paid, time });
+        if (state.history.length > 15) state.history.pop();
+        persistHistory();
+        renderHistory();
+        showToast('Transaksi disimpan');
+      }
+
+      totalInput.addEventListener('input', (e) => {
+        state.total = parseDigits(e.target.value);
+        e.target.value = state.total > 0 ? formatNumber(state.total) : '';
+        clearTotalBtn.classList.toggle('hidden', state.total === 0);
+        exactBtn.disabled = state.total === 0;
+        saveBtn.disabled = state.total === 0 && state.paid === 0;
+        updateResult();
+      });
+
+      paidInput.addEventListener('input', (e) => {
+        state.paid = parseDigits(e.target.value);
+        state.activeNominal = null;
+        e.target.value = state.paid > 0 ? formatNumber(state.paid) : '';
+        clearPaidBtn.classList.toggle('hidden', state.paid === 0);
+        saveBtn.disabled = state.total === 0 && state.paid === 0;
+        updateResult();
+        renderQuickButtons();
+      });
+
+      clearTotalBtn.addEventListener('click', () => {
+        state.total = 0;
+        syncInputs();
+        updateResult();
+        totalInput.focus();
+      });
+
+      clearPaidBtn.addEventListener('click', () => {
+        state.paid = 0;
+        state.activeNominal = null;
+        syncInputs();
+        updateResult();
+        renderQuickButtons();
+        paidInput.focus();
+      });
+
+      exactBtn.addEventListener('click', () => {
+        state.paid = state.total;
+        state.activeNominal = null;
+        syncInputs();
+        updateResult();
+        renderQuickButtons();
+      });
+
+      unitRibuBtn.addEventListener('click', () => setUnitMultiplier(1000));
+      unitSatuanBtn.addEventListener('click', () => setUnitMultiplier(1));
+      modeSetBtn.addEventListener('click', () => setQuickMode('set'));
+      modeAddBtn.addEventListener('click', () => setQuickMode('add'));
+      resetBtn.addEventListener('click', resetAll);
+      saveBtn.addEventListener('click', saveTransaction);
+
+      clearHistoryBtn.addEventListener('click', () => {
+        state.history = [];
+        persistHistory();
+        renderHistory();
+        showToast('Riwayat dihapus');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') resetAll();
+      });
+
+      // PWA Install Prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBanner.classList.add('show');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const result = await deferredPrompt.userChoice;
+        if (result && result.outcome === 'accepted') {
+          installBanner.classList.remove('show');
+          showToast('Aplikasi berhasil diinstal');
+        }
+        deferredPrompt = null;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installBanner.classList.remove('show');
+        showToast('Aplikasi terpasang di HP');
+      });
+
+      // Register Service Worker for full offline support
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {
+            // ignore registration errors on local preview
+          });
+        });
+      }
+
+      // Initialize
+      loadHistory();
+      renderQuickButtons();
+      syncInputs();
+      updateResult();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
